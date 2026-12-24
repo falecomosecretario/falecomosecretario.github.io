@@ -59,3 +59,8 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 
 /* Tela larga: a cena vira um quadro e não cobre o título. */
 @media(min-width:600px){.hero .cena{width:520px;height:334px;margin:10px auto 0;overflow:hidden;border-radius:28px 28px 0 0}}
+
+/* Foto do Secretário na abertura e nas respostas */
+.hero .tx{display:flex;align-items:center;gap:16px}.hero .tx>div{padding:0;margin:0;display:block;flex:1}.hero h1{font-size:clamp(27px,7.6vw,44px);line-height:1.08}.eu{flex:none;width:clamp(96px,28vw,132px);height:auto;border-radius:50%;border:4px solid #fff;box-shadow:0 6px 18px #10183a55}
+.msg img.av{display:inline-block;width:36px;height:36px;min-width:0;margin:6px 8px 0 0;border-radius:50%;vertical-align:middle;border:2px solid #fff}
+.msg.s .m{display:flex;align-items:center}.msg img.av{flex:none}

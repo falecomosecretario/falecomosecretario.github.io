@@ -60,7 +60,7 @@ async function sobe(acao, diz) { for (let i = 0; i < anex.length; i++) { const a
 
 /* ----- conversa ----- */
 const cache = {};
-const conversa = d => d.conversa.map(m => m.de === 'X' ? `<p class="sys">${esc(m.texto)} · ${quando(m.quando)}</p>` : `<div class="msg ${m.de === 'S' ? 's' : ''}">${esc(m.texto)}${m.arq.map(a => `<div class="arq" data-arq="${esc(a.id)}">Abrindo arquivo…</div>`).join('')}<div class="m">${m.de === 'S' ? 'Allan Dantas, Secretário' : esc(d.pessoa ? d.pessoa.nome : 'Você')} · ${quando(m.quando)}</div></div>`).join('');
+const conversa = d => d.conversa.map(m => m.de === 'X' ? `<p class="sys">${esc(m.texto)} · ${quando(m.quando)}</p>` : `<div class="msg ${m.de === 'S' ? 's' : ''}">${esc(m.texto)}${m.arq.map(a => `<div class="arq" data-arq="${esc(a.id)}">Abrindo arquivo…</div>`).join('')}<div class="m">${m.de === 'S' ? '<img class="av" src="allan.jpg" alt="" width="36" height="36">Allan Dantas, Secretário' : esc(d.pessoa ? d.pessoa.nome : 'Você')} · ${quando(m.quando)}</div></div>`).join('');
 async function carregaArq(acao) {
   for (const el of document.querySelectorAll('[data-arq]')) {
     const id = el.dataset.arq;
