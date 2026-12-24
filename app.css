@@ -54,7 +54,6 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 .nums button{color:#10183a}.nums>:nth-child(1){background:#ffc928}.nums>:nth-child(2){background:#bfe3ff}.nums>:nth-child(3){background:#ffc2b3}.nums>:nth-child(4){background:#b9efc9}.nums [aria-pressed=true]{color:#10183a;box-shadow:0 0 0 3px var(--ink)}
 .bar{background:linear-gradient(100deg,#1b3fc4,#7a4fd6)}.bar .alt{background:none;color:#fff}input:not([type=checkbox]),textarea,select{background:var(--card)!important}
 .note{background:light-dark(#fff0c2,#2b2b52);border-radius:18px;padding:10px 16px}nav{background:var(--card);box-shadow:0 -4px 18px #10183a1f}
-.inst{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:18px}.inst p{margin:2px 0 8px}
 .cena{overflow:visible}
 
 /* Tela larga: a cena vira um quadro e não cobre o título. */
@@ -64,3 +63,10 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 .hero .tx{display:flex;align-items:center;gap:16px}.hero .tx>div{padding:0;margin:0;display:block;flex:1}.hero h1{font-size:clamp(27px,7.6vw,44px);line-height:1.08}.eu{flex:none;width:clamp(96px,28vw,132px);height:auto;border-radius:50%;border:4px solid #fff;box-shadow:0 6px 18px #10183a55}
 .msg img.av{display:inline-block;width:36px;height:36px;min-width:0;margin:6px 8px 0 0;border-radius:50%;vertical-align:middle;border:2px solid #fff}
 .msg.s .m{display:flex;align-items:center}.msg img.av{flex:none}
+
+/* Botão grande de instalar, fixo acima do menu */
+#baixa{position:fixed;inset:auto 0 61px;z-index:5;padding:12px 14px 14px;background:linear-gradient(100deg,#1b3fc4,#7a4fd6);box-shadow:0 -6px 22px #10183a55;color:#fff}
+#baixa button{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:640px;margin:auto;min-height:92px;border:0;border-radius:22px;background:#ffc928;color:#10183a;box-shadow:0 6px 0 #c98f00;padding:10px 18px;text-align:left;font:700 clamp(22px,6.4vw,30px)/1.1 "Baloo 2","Nunito Sans",sans-serif}#baixa button:active{transform:translateY(4px);box-shadow:0 2px 0 #c98f00}
+#baixa svg{width:46px;height:46px;flex:none;stroke-width:3}#baixa p{max-width:640px;margin:12px auto 0;font-size:17px;text-align:center}#baixa p:empty{display:none}
+.cb main{padding-bottom:270px}
+@media(prefers-reduced-motion:no-preference){#baixa svg path{animation:desce 1.1s infinite alternate ease-in-out}@keyframes desce{to{transform:translateY(-2px)}}}
