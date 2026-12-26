@@ -6,8 +6,24 @@ const hoje = () => { const d = new Date(); return [d.getFullYear(), String(d.get
 const F = { Novas: d => d.nova, Andamento: d => ['Vista', 'Em análise', 'Programada', 'Em andamento'].includes(d.st), Atrasadas: d => d.st === 'Programada' && d.prazo < hoje(), Concluídas: d => d.st === 'Concluída' };
 const tag = s => `<span class="st" data-s="${esc(s)}">${esc(s)}</span>`;
 const sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const linhas = () => L.filter(d => (!filtro || F[filtro](d)) && sem([d.nome, d.assoc, d.bairro, d.prot, d.radar, d.assunto, d.texto].join(' ')).includes(sem(busca))).map(d => `<button class="item" data-ver="${esc(d.prot)}">${selo(d.assunto)}<span class="cx"><span class="top"><b>${d.nova ? '<i class="dot"></i>' : ''}${esc(d.assunto)}</b>${tag(d.st)}</span><span>${d.origem ? 'Sua resposta: ' : ''}${esc(d.texto || 'Mandou foto, vídeo ou áudio')}</span><br>${d.fora ? '<span class="st">Ainda não abriu o link</span><br>' : ''}<span class="m">${esc(d.assoc || d.nome)} · ${esc(d.bairro || d.onde)} · ${esc(d.num || d.prot)} · ${quando(d.mudou)}${d.prazo ? ' · para ' + dBR(d.prazo) : ''}</span></span></button>`).join('') || '<p>Nada aqui agora.</p>';
-function lista() { limpaAnexos(); aberto = false; at = null; app.className = 'w'; app.innerHTML = `<div class="top"><h2>O que chegou para você</h2><button class="alt" id="atualizar">Atualizar</button></div><div class="nums">${Object.keys(F).map(k => `<button data-f="${k}" aria-pressed="${k === filtro}"><b>${L.filter(F[k]).length}</b>${k}</button>`).join('')}</div><label for="bu">Procurar por nome, bairro, assunto ou protocolo</label><input id="bu" type="search" value="${esc(busca)}"><p class="err" id="er" role="alert"></p><div id="li">${linhas()}</div>`; }
+/* Um quadro por demanda. Várias pessoas que pediram a mesma coisa ficam juntas. */
+let gr = '';
+const chaveG = d => d.grupo || d.prot;
+const juntos = l => { const m = new Map(); l.forEach(d => { const k = chaveG(d); m.has(k) ? m.get(k).push(d) : m.set(k, [d]); }); return [...m.values()]; };
+const cabeca = g => g.find(d => d.radar && d.radar === d.grupo) || g[0];
+const foraTxt = d => d.fora ? '<span class="st">Ainda não abriu o link</span><br>' : '';
+const texto1 = d => `${d.origem ? 'Sua resposta: ' : ''}${esc(d.texto || 'Mandou foto, vídeo ou áudio')}`;
+const linhas = () => juntos(L).filter(g => g.some(d => (!filtro || F[filtro](d)) && sem([d.nome, d.assoc, d.bairro, d.onde, d.prot, d.radar, d.assunto, d.texto].join(' ')).includes(sem(busca)))).map(g => {
+  const d = cabeca(g), n = g.length, faltam = g.filter(x => x.fora).length, novo = g.some(x => x.nova) ? '<i class="dot"></i>' : '';
+  return `<button class="item" ${n > 1 ? `data-g="${esc(chaveG(d))}"` : `data-ver="${esc(d.prot)}"`}>${selo(d.assunto)}<span class="cx"><span class="top"><b>${novo}${esc(d.assunto)}</b>${tag(d.st)}</span>${n > 1 ? `<span><b>${n} pessoas pediram</b></span><br><span>${esc(g.map(x => x.assoc || x.nome).join(', '))}</span><br>${faltam ? `<span class="st">${faltam === 1 ? '1 ainda não abriu' : faltam + ' ainda não abriram'} o link</span><br>` : ''}` : `<span>${texto1(d)}</span><br>${foraTxt(d)}`}<span class="m">${n > 1 ? '' : esc(d.assoc || d.nome) + ' · '}${esc(d.bairro || d.onde)} · ${esc(n > 1 ? d.grupo : d.num || d.prot)} · ${quando(g[0].mudou)}${d.prazo ? ' · para ' + dBR(d.prazo) : ''}</span></span></button>`;
+}).join('') || '<p>Nada aqui agora.</p>';
+function lista() { limpaAnexos(); aberto = false; at = null; gr = ''; app.className = 'w'; app.innerHTML = `<div class="top"><h2>O que chegou para você</h2><button class="alt" id="atualizar">Atualizar</button></div><div class="nums">${Object.keys(F).map(k => `<button data-f="${k}" aria-pressed="${k === filtro}"><b>${juntos(L).filter(g => g.some(F[k])).length}</b>${k}</button>`).join('')}</div><label for="bu">Procurar por nome, bairro, assunto ou protocolo</label><input id="bu" type="search" value="${esc(busca)}"><p class="err" id="er" role="alert"></p><div id="li">${linhas()}</div>`; }
+function grupo(k) {
+  const g = L.filter(d => chaveG(d) === k); if (g.length < 2) return lista(); const d = cabeca(g); limpaAnexos(); aberto = false; at = d; gr = k; app.className = 'w';
+  app.innerHTML = `<button class="alt" id="voltarG">Voltar</button><div class="top" style="margin-top:14px"><h2 class="ti">${selo(d.assunto)}${esc(d.assunto)}</h2>${tag(d.st)}</div><p class="m">${esc(d.onde || d.bairro)} · ${esc(k)}</p>
+<label for="s-st">Situação, vale para todos</label><select id="s-st">${ST.filter(s => s === d.st || s !== 'Nova' && s !== 'Vista').map(s => `<option ${s === d.st ? 'selected' : ''}>${s}</option>`).join('')}</select><div id="dt" ${d.st === 'Programada' ? '' : 'hidden'}><label for="s-dt">Data programada</label><input type="date" id="s-dt" value="${esc(d.prazo)}"></div><p class="err" id="er2" role="alert"></p><div class="row"><button class="alt" id="gravarG">Salvar situação</button><span class="st">Radar JN ${esc(k)}</span></div>
+<h2 style="margin-top:22px">${g.length} pessoas pediram</h2><p class="m">Toque no nome para abrir a conversa.</p><p class="err" id="er" role="alert"></p>${g.map(x => `<button class="item" data-ver="${esc(x.prot)}"><span class="cx"><span class="top"><b>${x.nova ? '<i class="dot"></i>' : ''}${esc(x.assoc || x.nome)}</b></span>${foraTxt(x)}<span class="m">${quando(x.mudou)}</span></span></button>`).join('')}`; scrollTo(0, 0);
+}
 async function carrega() { L = await chama('painel'); $('sair').hidden = false; lista(); }
 function ficha(d) {
   limpaAnexos(); aberto = true; at = d; envio = uid(); app.className = ''; const p = d.pessoa, z = `https://api.whatsapp.com/send?phone=55${p.fone}&text=` + encodeURIComponent(d.fora ? `Olá, ${p.nome}! Respondi sua demanda ${d.num || d.prot} no aplicativo Fale com o Secretário.\n\n👇👇👇 *TOQUE AQUI PARA ENTRAR* 👇👇👇\n${new URL('./', location.href).href}#a=${d.codigo}\n\nAllan Dantas` : `Olá, ${p.nome}! Respondi sua demanda ${d.num || d.prot} (${d.assunto}) no aplicativo Fale com o Secretário. Abra o aplicativo para ver. Allan Dantas`);
@@ -21,10 +37,13 @@ app.addEventListener('input', e => { if (e.target.id === 'bu') { busca = e.targe
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
   if (s.ver) faz(b, $('er'), async () => ficha(await chama('verS', { prot: s.ver })));
+  else if (s.g) grupo(s.g);
+  else if (b.id === 'voltarG') lista();
+  else if (b.id === 'gravarG') { const st = $('s-st').value, prazo = $('s-dt').value, k = gr; if (st === 'Programada' && !prazo) return $('er2').textContent = 'Escolha a data programada.'; faz(b, $('er2'), async () => { await chama('situacao', { prot: at.prot, st, prazo }); L = await chama('painel'); grupo(k); }); }
   else if (s.f) { filtro = filtro === s.f ? '' : s.f; lista(); }
   else if (s.p) { $('rx').value = PRONTAS[s.p][1]; $('rx').focus(); }
   else if (b.id === 'atualizar') faz(b, $('er'), carrega);
-  else if (b.id === 'voltar') faz(b, $('er'), carrega);
+  else if (b.id === 'voltar') faz(b, $('er'), async () => { const k = gr; L = await chama('painel'); k ? grupo(k) : lista(); });
   else if (b.id === 'sair') faz(b, null, async () => { try { await chama('sair'); } catch { } CHAVE.set(null); L = []; porta(''); });
   else if (b.id === 'gravar') { const st = $('s-st').value, prazo = $('s-dt').value; if (st === 'Programada' && !prazo) return $('er2').textContent = 'Escolha a data programada.'; faz(b, $('er2'), async () => { const tx = $('rx').value, an = anex; anex = []; try { ficha(await chama('situacao', { prot: at.prot, st, prazo })); } finally { anex = an; previa(); $('rx').value = tx; } }); }
   else if (b.id === 'radar') faz(b, $('er2'), async () => { const x = await chama('paraRadar', { prot: at.prot }); at.radar = x.radar; b.outerHTML = `<span class="st">Radar JN ${esc(x.radar)}</span>`; });
