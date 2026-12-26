@@ -47,7 +47,7 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 .ass button{background:var(--card);min-height:70px}.ass [aria-pressed=true]{box-shadow:0 0 0 3px var(--sun)}
 .item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:10px}.cx{flex:1}
 .ti{display:flex;align-items:center;gap:12px;margin:6px 0}
-.st{color:#10183a;background:#d5ddf7}.st[data-s=Nova]{background:#ffc928}.st[data-s=Vista]{background:#bfe3ff}.st[data-s="Em análise"]{background:#e0d2ff}.st[data-s=Programada]{background:#ffd3b8}.st[data-s="Concluída"]{background:#b9efc9}.st[data-s^="Não"]{background:#e2e2e6}
+.st{color:#10183a;background:#d5ddf7}.st[data-s=Nova]{background:#ffc928}.st[data-s=Vista]{background:#bfe3ff}.st[data-s="Em análise"]{background:#e0d2ff}.st[data-s=Programada]{background:#ffd3b8}.st[data-s="Em andamento"]{background:#ffc4d8}.st[data-s="Concluída"]{background:#b9efc9}.st[data-s^="Não"]{background:#e2e2e6}
 .tp{border-radius:24px;background:var(--card)}.tp[data-tipo=Demanda][aria-pressed=true]{background:#1b3fc4}.tp[data-tipo^=Recl][aria-pressed=true]{background:#c43a12;border-color:#c43a12}.tp[data-tipo^=Sol][aria-pressed=true]{background:#0a7373;border-color:#0a7373}.tp[data-tipo=Elogio][aria-pressed=true]{background:#d0225c;border-color:#d0225c}.tp[data-tipo^=Sug][aria-pressed=true]{background:#7a4fd6;border-color:#7a4fd6}
 .att>*{color:#10183a!important}.att>:nth-child(1){background:#ffd3b8!important}.att>:nth-child(2){background:#e0d2ff!important}.att>:nth-child(3){background:#ffc4d8}.att>:nth-child(4){background:#bfeee2!important}.att .rec{background:#c4162f!important;color:#fff!important}
 .ass+.m+*,#b-ass+.att{margin-top:14px}
