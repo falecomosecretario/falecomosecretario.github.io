@@ -42,7 +42,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'gravarG') { const st = $('s-st').value, prazo = $('s-dt').value, k = gr; if (st === 'Programada' && !prazo) return $('er2').textContent = 'Escolha a data programada.'; faz(b, $('er2'), async () => { await chama('situacao', { prot: at.prot, st, prazo }); L = await chama('painel'); grupo(k); }); }
   else if (s.f) { filtro = filtro === s.f ? '' : s.f; lista(); }
   else if (s.p) { $('rx').value = PRONTAS[s.p][1]; $('rx').focus(); }
-  else if (b.id === 'atualizar') faz(b, $('er'), carrega);
+  else if (b.id === 'atualizar') { versaoNova(); faz(b, $('er'), carrega); }
   else if (b.id === 'voltar') faz(b, $('er'), async () => { const k = gr; L = await chama('painel'); k ? grupo(k) : lista(); });
   else if (b.id === 'sair') faz(b, null, async () => { try { await chama('sair'); } catch { } CHAVE.set(null); L = []; porta(''); });
   else if (b.id === 'gravar') { const st = $('s-st').value, prazo = $('s-dt').value; if (st === 'Programada' && !prazo) return $('er2').textContent = 'Escolha a data programada.'; faz(b, $('er2'), async () => { const tx = $('rx').value, an = anex; anex = []; try { ficha(await chama('situacao', { prot: at.prot, st, prazo })); } finally { anex = an; previa(); $('rx').value = tx; } }); }
@@ -51,5 +51,13 @@ document.addEventListener('click', e => {
   else if (b.id === 'responder') { if (ocupado()) return $('er').textContent = ocupado(); faz(b, $('er'), async diz => { const arq = await sobe('subirS', diz); diz('Enviando…'); ficha(await chama('escreverS', { prot: at.prot, texto: $('rx').value, arq, envio })); }); }
 });
 function inicia(aviso = '') { if (!CHAVE.get()) return porta(aviso); app.innerHTML = '<p>Abrindo…</p>'; carrega().catch(e => porta(e.message)); }
+/* O celular guarda a tela por alguns minutos. Se saiu versão nova, troca sozinho, menos com uma conversa aberta. */
+async function versaoNova() {
+  try {
+    const minha = document.querySelector('script[src*="painel.js"]').src.split('v=')[1], h = await (await fetch('painel.html', { cache: 'reload' })).text(), nova = (h.match(/painel\.js\?v=(\d+)/) || [])[1];
+    if (!nova || +nova <= +minha || aberto || sessionStorage.getItem('fs_v') === nova) return; sessionStorage.setItem('fs_v', nova); location.reload();
+  } catch { }
+}
+versaoNova(); document.addEventListener('visibilitychange', () => { if (!document.hidden) versaoNova(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && CHAVE.get() && !aberto && L.length) carrega().catch(() => { }); });
 inicia();
